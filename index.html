@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>法考刷题</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#fff; --text:#1f2937; --muted:#6b7280;
+    --pri:#4f46e5; --pri-w:#eef2ff; --ok:#16a34a; --ok-w:#ecfdf5;
+    --bad:#dc2626; --bad-w:#fef2f2; --bd:#e5e7eb; --r:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .hidden{display:none!important}
+  button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:#fff;color:var(--text);
+    border-radius:8px;padding:8px 14px;transition:.15s}
+  button:hover{border-color:#c7cbd6}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+  button.pri:hover{background:#4338ca}
+  button.fav{color:#d97706;border-color:#fcd34d;background:#fffbeb}
+  .muted{color:var(--muted);font-size:13px}
+
+  header{display:flex;align-items:center;gap:18px;padding:0 20px;height:58px;
+    background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+  .brand{font-weight:700;color:var(--pri)}
+  .tabs{display:flex;gap:6px;flex:1;overflow-x:auto}
+  .tab{border:none;background:none;padding:8px 14px;border-radius:8px;color:var(--muted);white-space:nowrap}
+  .tab:hover{background:#f3f4f6}
+  .tab.on{background:var(--pri-w);color:var(--pri);font-weight:600}
+
+  main{max-width:1050px;margin:0 auto;padding:20px}
+  .layout{display:grid;grid-template-columns:210px 1fr;gap:18px}
+  .panel{background:var(--card);border-radius:var(--r);padding:18px}
+  .panel h3{margin:0 0 14px;font-size:15px}
+  aside label{display:block;font-size:13px;color:var(--muted);margin-bottom:12px}
+  aside select{width:100%;margin-top:5px;padding:8px;border:1px solid var(--bd);
+    border-radius:8px;font:inherit;background:#fff}
+  aside .row{display:flex;gap:8px;margin-top:12px}
+  aside .row button{flex:1}
+
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:12px;padding:3px 9px;border-radius:999px;background:#f3f4f6;color:var(--muted)}
+  .tag.t{background:var(--pri-w);color:var(--pri)}
+  .qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .stem{font-size:16px;line-height:1.8;margin-bottom:16px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;gap:10px;padding:12px 14px;border:1px solid var(--bd);
+    border-radius:10px;cursor:pointer;line-height:1.7;transition:.15s}
+  .opt:hover{border-color:var(--pri);background:#fafaff}
+  .opt .k{font-weight:700;color:var(--pri);min-width:16px}
+  .opt.sel{border-color:var(--pri);background:var(--pri-w)}
+  .opt.ok{border-color:var(--ok);background:var(--ok-w)}
+  .opt.ok .k{color:var(--ok)}
+  .opt.bad{border-color:var(--bad);background:var(--bad-w)}
+  .opt.bad .k{color:var(--bad)}
+  .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+
+  .sol{margin-top:20px;border-radius:10px;padding:16px;background:#f9fafb;border:1px solid var(--bd)}
+  .sol.ok{background:var(--ok-w);border-color:#bbf7d0}
+  .sol.bad{background:var(--bad-w);border-color:#fecaca}
+  .sol .head{font-weight:600;margin-bottom:10px}
+  .sol.ok .head{color:var(--ok)}
+  .sol.bad .head{color:var(--bad)}
+  .blk{margin-top:12px}
+  .blk .ti{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  .blk .ct{font-size:14px;line-height:1.75}
+  .law{background:#fff;border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin-top:8px}
+  .law b{font-size:13px;color:var(--pri)}
+
+  .item{display:flex;gap:16px;align-items:center;background:#fff;border-radius:var(--r);
+    padding:14px 16px;margin-bottom:10px}
+  .item .main{flex:1;min-width:0}
+  .item .stem2{font-size:14px;line-height:1.6;margin-top:6px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .item .ops2{display:flex;flex-direction:column;gap:6px}
+  .empty{color:var(--muted);text-align:center;padding:50px 20px}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:18px}
+  .card{background:#fff;border-radius:var(--r);padding:18px;text-align:center}
+  .card .n{font-size:26px;font-weight:700}
+  .card .l{font-size:13px;color:var(--muted);margin-top:4px}
+  .card.g .n{color:var(--ok)} .card.a .n{color:#d97706}
+  .srow{display:grid;grid-template-columns:110px 1fr 130px;gap:12px;align-items:center;margin-bottom:11px}
+  .bar{height:8px;background:#f3f4f6;border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--pri);border-radius:999px}
+  .srow .v{font-size:13px;text-align:right}
+
+  .toast{position:fixed;left:50%;bottom:36px;transform:translate(-50%,20px);
+    background:rgba(17,24,39,.92);color:#fff;padding:10px 18px;border-radius:999px;
+    font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media(max-width:760px){
+    .layout{grid-template-columns:1fr}
+    main{padding:12px}
+    header{padding:0 12px;gap:10px}
+    .srow{grid-template-columns:80px 1fr 100px}
+    .item{flex-direction:column;align-items:stretch}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">法考刷题</div>
+  <nav class="tabs">
+    <button class="tab on" data-v="practice">刷题</button>
+    <button class="tab" data-v="wrong">错题本</button>
+    <button class="tab" data-v="fav">收藏</button>
+    <button class="tab" data-v="stats">统计</button>
+  </nav>
+  <div class="row" style="display:flex;gap:8px">
+    <button id="btn-export">备份</button>
+    <button id="btn-import">恢复</button>
+    <input type="file" id="file-import" accept=".json" class="hidden">
+  </div>
+</header>
+
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+
+<script src="questions.js"></script>
+<script>
+/* ============ 存储层 ============ */
+const K = {
+  rec:  'lawquiz_records',   // { [qid]: {total, correct, lastAnswer, lastCorrect} }
+  wrong:'lawquiz_wrongs',    // { [qid]: count }
+  fav:  'lawquiz_favs',      // [qid]
+  note: 'lawquiz_notes'      // { [qid]: text }
+};
+const load = (k, def) => {
+  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }
+  catch (e) { return def; }
+};
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+let REC   = load(K.rec, {});
+let WRONG = load(K.wrong, {});
+let FAV   = new Set(load(K.fav, []));
+let NOTE  = load(K.note, {});
+
+const persist = () => {
+  save(K.rec, REC); save(K.wrong, WRONG); save(K.fav, [...FAV]); save(K.note, NOTE);
+};
+
+/* ============ 工具 ============ */
+const $ = s => document.querySelector(s);
+const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const br = s => esc(s).replace(/\n/g, '<br>');
+const TYPE = { single: '单选', multiple: '多选' };
+const norm = s => (s || '').toUpperCase().split('').filter(c => /[A-H]/.test(c)).sort().join('');
+const ALL = window.QUESTIONS || [];
+
+let toastTimer;
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 1800);
+}
+
+/* ============ 状态 ============ */
+const S = {
+  view: 'practice',
+  subj: '', type: '',
+  queue: [], idx: 0,
+  pick: {},        // { qid: 'AC' }
+  shown: {},       // { qid: true } 已提交
+  favOnly: false,
+  wrongOnly: false
+};
+
+/* ============ 统计计算 ============ */
+function calcStats(){
+  const ids = Object.keys(REC);
+  let total = 0, correct = 0;
+  const bySubj = {};
+  ids.forEach(qid => {
+    const r = REC[qid], q = ALL.find(x => x.id == qid);
+    total += r.total; correct += r.correct;
+    if (q){
+      bySubj[q.subject] = bySubj[q.subject] || { total: 0, correct: 0 };
+      bySubj[q.subject].total += r.total;
+      bySubj[q.subject].correct += r.correct;
+    }
+  });
+  return {
+    total, correct,
+    rate: total ? correct / total : null,
+    wrongCount: Object.keys(WRONG).length,
+    favCount: FAV.size,
+    bySubj: Object.entries(bySubj).map(([name, v]) =>
+      ({ name, ...v, rate: v.total ? v.correct / v.total : null }))
+      .sort((a, b) => b.total - a.total)
+  };
+}
+
+/* ============ 页面渲染 ============ */
+function render(){
+  document.querySelectorAll('.tab').forEach(t =>
+    t.classList.toggle('on', t.dataset.v === S.view));
+  if (S.view === 'practice') renderPractice();
+  else if (S.view === 'wrong') renderWrong();
+  else if (S.view === 'fav') renderFav();
+  else renderStats();
+}
+
+document.querySelectorAll('.tab').forEach(t =>
+  t.onclick = () => { S.view = t.dataset.v; render(); });
+
+/* ---------- 刷题页 ---------- */
+function subjects(){
+  return [...new Set(ALL.map(q => q.subject))].sort();
+}
+
+function renderPractice(){
+  const subs = subjects();
+  $('#main').innerHTML = `
+    <div class="layout">
+      <aside class="panel">
+        <h3>筛选</h3>
+        <label>科目
+          <select id="f-subj">
+            <option value="">全部科目</option>
+            ${subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}
+          </select>
+        </label>
+        <label>题型
+          <select id="f-type">
+            <option value="">全部题型</option>
+            <option value="single">单选</option>
+            <option value="multiple">多选</option>
+          </select>
+        </label>
+        <div class="row">
+          <button class="pri" id="btn-start">开始刷题</button>
+        </div>
+        <div class="row">
+          <button id="btn-shuffle">随机20题</button>
+        </div>
+        <p class="muted" id="tip" style="margin-top:14px">
+          题库共 ${ALL.length} 题
+        </p>
+      </aside>
+      <section class="panel" id="qbox"></section>
+    </div>`;
+  $('#f-subj').value = S.subj;
+  $('#f-type').value = S.type;
+  $('#f-subj').onchange = e => S.subj = e.target.value;
+  $('#f-type').onchange = e => S.type = e.target.value;
+  $('#btn-start').onclick = () => startQueue(false);
+  $('#btn-shuffle').onclick = () => startQueue(true);
+  renderBox();
+}
+
+function startQueue(shuffle){
+  let list = ALL.filter(q =>
+    (!S.subj || q.subject === S.subj) &&
+    (!S.type || q.type === S.type));
+  if (shuffle) list = list.sort(() => Math.random() - .5).slice(0, 20);
+  if (!list.length){ toast('没有符合条件的题目'); return; }
+  S.queue = list; S.idx = 0; S.pick = {}; S.shown = {};
+  S.favOnly = false; S.wrongOnly = false;
+  $('#tip').textContent = `共 ${list.length} 题`;
+  renderBox();
+}
+
+function openOne(q, from){
+  S.queue = [q]; S.idx = 0; S.pick = {}; S.shown = {};
+  S.favOnly = from === 'fav'; S.wrongOnly = from === 'wrong';
+  S.view = 'practice'; render(); renderBox();
+}
+
+function renderBox(){
+  const box = $('#qbox'); if (!box) return;
+  const q = S.queue[S.idx];
+  if (!q){ box.innerHTML = `<div class="empty">还没有题目，点左边「开始刷题」或「随机20题」。</div>`; return; }
+
+  const shown = S.shown[q.id];
+  const picked = S.pick[q.id] || '';
+
+  const opts = q.options.map(o => {
+    let cls = 'opt';
+    if (picked.includes(o.key)) cls += ' sel';
+    if (shown){
+      const right = q.answer.includes(o.key);
+      if (right) cls += ' ok';
+      else if (picked.includes(o.key)) cls += ' bad';
+    }
+    return `<div class="${cls}" data-k="${o.key}">
+      <span class="k">${o.key}</span><span>${br(o.text)}</span></div>`;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="qhead">
+      <div class="tags">
+        <span class="tag t">${TYPE[q.type] || q.type}</span>
+        <span class="tag">${esc(q.subject)}</span>
+        ${q.year ? `<span class="tag">${q.year}${q.isReal ? '真题' : ''}</span>` : ''}
+        <span class="tag">难度 ${q.difficulty}</span>
+      </div>
+      <span class="muted">${S.idx + 1} / ${S.queue.length}</span>
+    </div>
+    <div class="stem">${br(q.stem)}</div>
+    <div class="opts">${opts}</div>
+    ${shown ? solutionHTML(q) : ''}
+    <div class="acts">
+      ${shown
+        ? `<button class="pri" id="btn-next">下一题</button>`
+        : `<button class="pri" id="btn-submit">提交答案</button>`}
+      <button id="btn-prev" ${S.idx === 0 ? 'disabled' : ''}>上一题</button>
+      <button id="btn-fav" class="${FAV.has(q.id) ? 'fav' : ''}">
+        ${FAV.has(q.id) ? '★ 已收藏' : '☆ 收藏'}</button>
+      <button id="btn-note">笔记</button>
+    </div>
+    <div id="note-box" class="hidden" style="margin-top:14px">
+      <textarea id="note-txt" style="width:100%;min-height:88px;padding:10px;
+        border:1px solid var(--bd);border-radius:8px;font:inherit"
+        placeholder="记录你的思路、易错点…">${esc(NOTE[q.id] || '')}</textarea>
+      <button class="pri" id="btn-save-note" style="margin-top:8px">保存笔记</button>
+    </div>`;
+
+  box.querySelectorAll('.opt').forEach(el => el.onclick = () => {
+    if (shown) return;
+    const k = el.dataset.k;
+    if (q.type === 'single'){
+      S.pick[q.id] = k;
+    } else {
+      const cur = new Set((S.pick[q.id] || '').split('').filter(Boolean));
+      cur.has(k) ? cur.delete(k) : cur.add(k);
+      S.pick[q.id] = [...cur].sort().join('');
+    }
+    renderBox();
+  });
+
+  $('#btn-submit')?.addEventListener('click', () => submit(q));
+  $('#btn-next')?.addEventListener('click', () => {
+    if (S.idx < S.queue.length - 1){ S.idx++; renderBox(); }
+    else toast('已经是最后一题');
+  });
+  $('#btn-prev')?.addEventListener('click', () => {
+    if (S.idx > 0){ S.idx--; renderBox(); }
+  });
+  $('#btn-fav').onclick = () => {
+    FAV.has(q.id) ? FAV.delete(q.id) : FAV.add(q.id);
+    persist();
+    toast(FAV.has(q.id) ? '已收藏' : '已取消收藏');
+    renderBox();
+  };
+  $('#btn-note').onclick = () => $('#note-box').classList.toggle('hidden');
+  $('#btn-save-note')?.addEventListener('click', () => {
+    NOTE[q.id] = $('#note-txt').value.trim();
+    persist();
+    toast('笔记已保存');
+  });
+}
+
+function submit(q){
+  const ans = S.pick[q.id] || '';
+  if (!ans) return toast('请先选择答案');
+  const ok = norm(ans) === norm(q.answer);
+
+  // 写记录
+  const r = REC[q.id] || { total: 0, correct: 0 };
+  r.total++; if (ok) r.correct++;
+  r.lastAnswer = ans; r.lastCorrect = ok;
+  REC[q.id] = r;
+
+  if (!ok){
+    WRONG[q.id] = (WRONG[q.id] || 0) + 1;
+  } else {
+    delete WRONG[q.id];
+  }
+  S.shown[q.id] = true;
+  persist();
+  renderBox();
+}
+
+function solutionHTML(q){
+  const ok = norm(S.pick[q.id] || '') === norm(q.answer);
+  const kps = (q.kps || []).map(k => `<span class="tag t">${esc(k)}</span>`).join(' ');
+  const laws = (q.laws || []).map(l => `
+    <div class="law"><b>《${esc(l.name)}》${esc(l.article)}</b>
+      <div class="ct" style="margin-top:4px">${br(l.content)}</div></div>`).join('');
+  return `
+    <div class="sol ${ok ? 'ok' : 'bad'}">
+      <div class="head">${ok ? '✔ 回答正确' : '✘ 回答错误'}　正确答案：${q.answer}</div>
+      ${q.analysis ? `<div class="blk"><div class="ti">解析</div>
+        <div class="ct">${br(q.analysis)}</div></div>` : ''}
+      ${kps ? `<div class="blk"><div class="ti">考点</div>
+        <div class="ct">${kps}</div></div>` : ''}
+      ${laws ? `<div class="blk"><div class="ti">法条依据</div>${laws}</div>` : ''}
+    </div>`;
+}
+
+/* ---------- 错题本 ---------- */
+function renderWrong(){
+  const list = Object.entries(WRONG)
+    .map(([id, c]) => ({ q: ALL.find(x => x.id == id), c }))
+    .filter(x => x.q)
+    .sort((a, b) => b.c - a.c);
+
+  $('#main').innerHTML = list.length ? list.map(({ q, c }) => `
+    <div class="item">
+      <div class="main">
+        <div class="tags">
+          <span class="tag t">${TYPE[q.type]}</span>
+          <span class="tag">${esc(q.subject)}</span>
+          ${q.year ? `<span class="tag">${q.year}年</span>` : ''}
+          <span class="tag">错 ${c} 次</span>
+        </div>
+        <div class="stem2">${br(q.stem)}</div>
+      </div>
+      <div class="ops2">
+        <button class="pri" data-redo="${q.id}">重做</button>
+        <button data-master="${q.id}">标记掌握</button>
+      </div>
+    </div>`).join('')
+    : `<div class="empty">还没有错题，去刷题吧。</div>`;
+
+  document.querySelectorAll('[data-redo]').forEach(b =>
+    b.onclick = () => openOne(ALL.find(x => x.id == b.dataset.redo), 'wrong'));
+  document.querySelectorAll('[data-master]').forEach(b =>
+    b.onclick = () => {
+      delete WRONG[b.dataset.master];
+      persist(); toast('已标记掌握'); renderWrong();
+    });
+}
+
+/* ---------- 收藏 ---------- */
+function renderFav(){
+  const list = [...FAV].map(id => ALL.find(x => x.id == id)).filter(Boolean);
+  $('#main').innerHTML = list.length ? list.map(q => `
+    <div class="item">
+      <div class="main">
+        <div class="tags">
+          <span class="tag t">${TYPE[q.type]}</span>
+          <span class="tag">${esc(q.subject)}</span>
+          ${q.year ? `<span class="tag">${q.year}年</span>` : ''}
+        </div>
+        <div class="stem2">${br(q.stem)}</div>
+      </div>
+      <div class="ops2">
+        <button class="pri" data-redo="${q.id}">练习</button>
+        <button data-unfav="${q.id}">取消收藏</button>
+      </div>
+    </div>`).join('')
+    : `<div class="empty">还没有收藏题目。</div>`;
+
+  document.querySelectorAll('[data-redo]').forEach(b =>
+    b.onclick = () => openOne(ALL.find(x => x.id == b.dataset.redo), 'fav'));
+  document.querySelectorAll('[data-unfav]').forEach(b =>
+    b.onclick = () => {
+      FAV.delete(Number(b.dataset.unfav));
+      persist(); renderFav();
+    });
+}
+
+/* ---------- 统计 ---------- */
+function renderStats(){
+  const s = calcStats();
+  const pct = r => r == null ? '—' : (r * 100).toFixed(1) + '%';
+  const bar = r => `<div class="bar"><i style="width:${Math.round((r || 0) * 100)}%"></i></div>`;
+
+  $('#main').innerHTML = `
+    <div class="cards">
+      <div class="card"><div class="n">${s.total}</div><div class="l">累计答题</div></div>
+      <div class="card g"><div class="n">${pct(s.rate)}</div><div class="l">总正确率</div></div>
+      <div class="card a"><div class="n">${s.wrongCount}</div><div class="l">待掌握错题</div></div>
+      <div class="card"><div class="n">${s.favCount}</div><div class="l">收藏题目</div></div>
+    </div>
+    <div class="panel">
+      <h3>各科目正确率</h3>
+      ${s.bySubj.length ? s.bySubj.map(r => `
+        <div class="srow">
+          <div>${esc(r.name)}</div>${bar(r.rate)}
+          <div class="v">${pct(r.rate)}
+            <span class="muted">(${r.correct}/${r.total})</span></div>
+        </div>`).join('') : '<div class="empty">暂无数据</div>'}
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h3>数据管理</h3>
+      <p class="muted">数据存在本浏览器中。清缓存、换电脑会丢，建议定期点右上角「备份」导出 JSON。</p>
+      <div class="acts" style="margin-top:12px">
+        <button id="btn-reset">清空所有记录</button>
+      </div>
+    </div>`;
+
+  $('#btn-reset').onclick = () => {
+    if (!confirm('确定清空答题记录、错题、收藏、笔记？此操作不可恢复。')) return;
+    REC = {}; WRONG = {}; FAV = new Set(); NOTE = {};
+    persist(); toast('已清空'); renderStats();
+  };
+}
+
+/* ---------- 备份 / 恢复 ---------- */
+$('#btn-export').onclick = () => {
+  const data = { version: 1, exportedAt: new Date().toISOString(),
+    records: REC, wrongs: WRONG, favs: [...FAV], notes: NOTE };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `lawquiz-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('已导出备份文件');
+};
+
+$('#btn-import').onclick = () => $('#file-import').click();
+$('#file-import').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(reader.result);
+      if (!d.records) throw new Error('文件格式不正确');
+      if (!confirm('导入会覆盖当前数据，继续？')) return;
+      REC = d.records || {}; WRONG = d.wrongs || {};
+      FAV = new Set(d.favs || []); NOTE = d.notes || {};
+      persist(); toast('导入成功'); render();
+    } catch (err) { toast('导入失败：' + err.message); }
+  };
+  reader.readAsText(f);
+  e.target.value = '';
+};
+
+/* ---------- 启动 ---------- */
+render();
+</script>
+</body>
+</html>
